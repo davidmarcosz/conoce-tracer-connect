@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script>
+// Formulario de HubSpot del brochure: se carga cuando la página ya pintó la sección y, al enviarse, descarga el PDF.
+(function () {
+  function loadForm() {
+    if (!document.querySelector(".hs-form-frame")) { return setTimeout(loadForm, 200); }
+    var hs = document.createElement("script");
+    hs.src = "https://js.hsforms.net/forms/embed/639193.js";
+    hs.defer = true;
+    document.head.appendChild(hs);
+  }
+  window.addEventListener("hs-form-event:on-submission:success", function () {
+    var link = document.getElementById("brochure-descarga");
+    if (!link) { return; }
+    link.style.display = "inline";
+    link.click();
+  });
+  document.addEventListener("DOMContentLoaded", loadForm);
+})();
+</script>
 </head>
 <body>
 <x-dc>
@@ -393,13 +412,10 @@ h1,h2,h3,p{margin:0}
       <h2 style="font-size:clamp(28px,3.2vw,40px);font-weight:300;line-height:1.15;letter-spacing:-.015em">Descargue el <strong style="font-weight:700;background:linear-gradient(transparent 62%,rgba(15,179,175,.38) 62%);padding:0 .06em">brochure técnico.</strong></h2>
       <p style="font-size:18px;color:#3D4A5C;text-wrap:pretty">Conozca módulos, seguridad y arquitectura de la plataforma en 4 páginas.</p>
     </div>
-    <form aria-label="Formulario de descarga del brochure" style="display:flex;flex-direction:column;gap:14px;border:1.5px dashed #6384A7;border-radius:14px;padding:24px;background:#F6F4EF">
-      <p style="font-size:13px;font-weight:600;color:#023067">Pendiente: insertar formulario de HubSpot</p>
-      <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Nombre<input type="text" name="nombre" autocomplete="name" style="min-height:48px;border:1px solid #C9D3DF;border-radius:8px;padding:0 14px;font:inherit;font-size:16px;background:#fff"></input></label>
-      <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Correo<input type="email" name="correo" autocomplete="email" style="min-height:48px;border:1px solid #C9D3DF;border-radius:8px;padding:0 14px;font:inherit;font-size:16px;background:#fff"></input></label>
-      <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">Empresa<input type="text" name="empresa" autocomplete="organization" style="min-height:48px;border:1px solid #C9D3DF;border-radius:8px;padding:0 14px;font:inherit;font-size:16px;background:#fff"></input></label>
-      <button type="button" style="margin-top:6px;background:#023067;color:#fff;border:0;font:inherit;font-weight:600;min-height:52px;border-radius:8px;cursor:pointer" style-hover="background:#0A3F80">Descargue el brochure</button>
-    </form>
+    <div id="brochure-form" style="display:flex;flex-direction:column;gap:14px;border:1px solid #E4DFD4;border-radius:14px;padding:24px;background:#F6F4EF;min-height:320px">
+      <div class="hs-form-frame" data-region="na1" data-form-id="41a4ff0d-c86c-446c-8f4a-a4dade03fcc7" data-portal-id="639193"></div>
+      <a id="brochure-descarga" href="assets/brochure-tecnico-tracer-connect.pdf" download="Brochure tecnico Tracer Connect.pdf" style="display:none;align-self:flex-start;color:#023067;font-weight:600">Descargar el brochure (PDF)</a>
+    </div>
   </div>
 </section>
 
