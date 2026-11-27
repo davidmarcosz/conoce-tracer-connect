@@ -6,9 +6,19 @@
 <script src="./support.js"></script>
 <script>
 // Formulario de HubSpot del brochure: se carga cuando la página ya pintó la sección y, al enviarse, descarga el PDF.
+// El contenedor de HubSpot se crea aquí, dentro del espacio ya pintado (#dc-root): si estuviera en el HTML,
+// HubSpot podía llenarlo antes de que la página se pintara y, al reemplazarlo, la página entera fallaba.
 (function () {
   function loadForm() {
-    if (!document.querySelector(".hs-form-frame")) { return setTimeout(loadForm, 200); }
+    var slot = document.querySelector("#dc-root #brochure-hs-slot");
+    if (!slot) { return setTimeout(loadForm, 200); }
+    if (slot.querySelector(".hs-form-frame")) { return; }
+    var frame = document.createElement("div");
+    frame.className = "hs-form-frame";
+    frame.setAttribute("data-region", "na1");
+    frame.setAttribute("data-form-id", "41a4ff0d-c86c-446c-8f4a-a4dade03fcc7");
+    frame.setAttribute("data-portal-id", "639193");
+    slot.appendChild(frame);
     var hs = document.createElement("script");
     hs.src = "https://js.hsforms.net/forms/embed/639193.js";
     hs.defer = true;
@@ -413,7 +423,7 @@ h1,h2,h3,p{margin:0}
       <p style="font-size:18px;color:#3D4A5C;text-wrap:pretty">Conozca módulos, seguridad y arquitectura de la plataforma en 4 páginas.</p>
     </div>
     <div id="brochure-form" style="display:flex;flex-direction:column;gap:14px;border:1px solid #E4DFD4;border-radius:14px;padding:24px;background:#F6F4EF;min-height:320px">
-      <div class="hs-form-frame" data-region="na1" data-form-id="41a4ff0d-c86c-446c-8f4a-a4dade03fcc7" data-portal-id="639193"></div>
+      <div id="brochure-hs-slot"></div>
       <a id="brochure-descarga" href="assets/brochure-tecnico-tracer-connect.pdf" download="Brochure tecnico Tracer Connect.pdf" style="display:none;align-self:flex-start;color:#023067;font-weight:600">Descargar el brochure (PDF)</a>
     </div>
   </div>
