@@ -66,6 +66,8 @@ a:hover{color:#0A3F80}
 :focus-visible{outline:2px solid #0FB3AF;outline-offset:3px}
 summary::-webkit-details-marker{display:none}
 details[open] .faq-plus{transform:rotate(45deg)}
+#tour{width:min(1100px,94vw);max-width:none;margin:auto;padding:0;border:0;background:transparent;overflow:visible}
+#tour::backdrop{background:rgba(1,20,46,.88)}
 h1,h2,h3,p{margin:0}
 </style>
 </helmet>
@@ -506,6 +508,13 @@ h1,h2,h3,p{margin:0}
     </div>
   </div>
 </footer>
+<dialog id="tour" aria-label="Recorrido de la plataforma" onClick="{{ closeTourOutside }}">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <button type="button" onClick="{{ closeTour }}" style="align-self:flex-end;font:inherit;font-weight:600;font-size:15px;color:#023067;background:#fff;border:0;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer">Cerrar</button>
+    <video controls="true" preload="none" playsinline="true" poster="assets/portadas/presentacion.jpg" style="width:100%;aspect-ratio:16/9;max-height:78vh;display:block;background:#011F45;border-radius:14px"><source src="assets/videos/presentacion.mp4" type="video/mp4"></source>Su navegador no puede reproducir este video.</video>
+  </div>
+</dialog>
+
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;calendarioEmbebido&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Secciones&quot;},&quot;mostrarReels&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Secciones&quot;},&quot;tipoReels&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Todos&quot;,&quot;Venta&quot;,&quot;Producto&quot;],&quot;default&quot;:&quot;Todos&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Secciones&quot;},&quot;numeroReels&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:9,&quot;min&quot;:3,&quot;max&quot;:9,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Secciones&quot;}}">
 class Component extends DCLogic {
@@ -515,6 +524,9 @@ class Component extends DCLogic {
   componentDidMount() {
     window.addEventListener('resize', this.onResize);
     this.onResize();
+    // Al cerrar el recorrido (botón, clic afuera o Escape), el video se detiene.
+    const tour = document.getElementById('tour');
+    if (tour) new MutationObserver(() => { if (!tour.open) tour.querySelector('video').pause(); }).observe(tour, { attributes: true, attributeFilter: ['open'] });
     // La página se dibuja después de cargar, así que el navegador no encuentra la sección del enlace (por ejemplo #planes).
     const section = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (section) setTimeout(() => section.scrollIntoView({ behavior: 'instant' }), 0);
@@ -549,15 +561,22 @@ class Component extends DCLogic {
     return {
       wide, headerCta, ctaLabel,
       reelRef: this.reelRef,
-      // "Ver el recorrido": en computadora el video ya está a la vista, así que además de ir a él lo reproduce.
+      // "Ver el recorrido": abre el video en grande. En la portada, los primeros segundos se ven igual que la imagen y parecía que el botón no hacía nada.
       playTour: e => {
-        const video = document.querySelector('#recorrido video');
-        if (!video) return;
+        const dialog = document.getElementById('tour');
+        if (!dialog || !dialog.showModal) return;
         e.preventDefault();
-        video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const inline = document.querySelector('#recorrido video');
+        if (inline) inline.pause();
+        const video = dialog.querySelector('video');
+        dialog.showModal();
+        video.currentTime = 0;
         const started = video.play();
         if (started) started.catch(() => {});
       },
+      closeTour: () => document.getElementById('tour').close(),
+      // Un clic fuera del video también lo cierra.
+      closeTourOutside: e => { if (e.target.id === 'tour') e.target.close(); },
       prev: scroll(-1),
       next: scroll(1),
       reels: list.slice(0, n).map(r => ({ id: 'REEL_' + (all.indexOf(r) + 1), kind: r.kind, title: r.title, video: r.video, poster: r.poster || undefined, hasVideo: !!r.video, noVideo: !r.video })),
